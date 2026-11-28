@@ -17,7 +17,7 @@ int main() {
     scanf("%d", &opcao);
 
     char caminho[50];
-    sprintf(caminho, "../mapas/mapa%d.txt", opcao);
+    sprintf(caminho, "mapas/mapa%d.txt", opcao);
 
     //aqui roda a funcao ao msm tempo q verifica se ela vai ser mesmo rodada
     if (!carregarMapa(&mapa, caminho)) {
