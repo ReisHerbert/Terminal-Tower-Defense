@@ -1,5 +1,5 @@
 #include <stdio.h>
-#include "mapa.h"
+#include "mapas/mapa.h"
 
 int main() {
     //*--------------------------------F1--------------------------------*//

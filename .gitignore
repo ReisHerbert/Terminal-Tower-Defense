@@ -1,5 +1,16 @@
+# Build e binários
+build/
+bin/
+cmake-build-*/
 *.exe
 *.o
 *.out
-build/
-bin/
+*.d
+main
+
+# IDEs e editores
+.vscode/
+.idea/
+*.swp
+*~
+.DS_Store
