@@ -57,24 +57,8 @@ int main() {
     vt_iniciar(&torres);
     ie_iniciar(&inimigos);
 
-    // Teste temporário 1: construir um canhão em (2, 3) e descontar o custo
-    if (estado.moedas >= tipos[0].custo) {
-        if (vt_adicionar(&torres, 2, 3, &tipos[0])) {
-            estado.moedas -= tipos[0].custo;
-        }
-    }
-
-    // Teste temporário 2: gerar 6 inimigos com vida 30, espaçados na fila
-    for (int i = 0; i < 6; i++) {
-        ie_adicionar(&inimigos, -i, 30);
-    }
-    inimigos.dados[0].ativo = 0;   // simula a morte de um inimigo
-
-    printf("\nTorres: %d | Moedas: %d | Fase: %d | Vida do castelo: %d\n",
-           torres.tamanho, estado.moedas, estado.fase, estado.vida_castelo);
-    printf("Inimigos: %d (ativos: %d)\n",
-           inimigos.tamanho, ie_contar_ativos(&inimigos));
-    /* esperado: Torres: 1 | Moedas: 100 ...  Inimigos: 6 (ativos: 5) */
+    // Executando o jogo
+    executarJogo(&mapa, tipos, 3, &estado, &torres, &inimigos);
 
     //*------------------------------Liberação--------------------------------*//
     ie_liberar(&inimigos);
