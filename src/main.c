@@ -1,6 +1,7 @@
 #include <stdio.h>
 #include "mapas/mapa.h"
 #include "entidades/entidades.h"
+#include "jogo/jogo.h"
 
 int main() {
     //*--------------------------------F1--------------------------------*//
@@ -37,7 +38,7 @@ int main() {
 
     // Catálogo de tipos de torre (valores de exemplo, ajuste ao enunciado)
     TipoTorre tipos[3] = {
-        {"Canhao",   'C', 100, 20, 3},
+        {"Canhao",   'K', 100, 20, 3},
         {"Arqueiro", 'A',  60, 10, 5},
         {"Mago",     'M', 150, 35, 2}
     };
