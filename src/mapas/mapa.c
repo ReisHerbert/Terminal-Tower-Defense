@@ -66,7 +66,7 @@ void liberarMapa(Mapa *m) {
     if (m == NULL || m->matriz == NULL) return;
 
     //liberando primeiro linha por linha p depois liberar o vetor principal
-    for (int i = 0; i < m->qt_linhas - 1; i++) {
+    for (int i = 0; i < m->qt_linhas; i++) {
         free(m->matriz[i]);
     }
     free(m->matriz);
