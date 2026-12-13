@@ -6,7 +6,9 @@ set(CMAKE_C_STANDARD_REQUIRED ON)
 
 file(GLOB_RECURSE SOURCES CONFIGURE_DEPENDS "${CMAKE_SOURCE_DIR}/src/*.c")
 
-add_executable(tower_defense ${SOURCES})
+add_executable(tower_defense ${SOURCES}
+        src/ranking/ranking.c
+        src/ranking/ranking.h)
 target_include_directories(tower_defense PRIVATE "${CMAKE_SOURCE_DIR}/src")
 
 if(MSVC)
