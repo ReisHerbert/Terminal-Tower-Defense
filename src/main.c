@@ -24,13 +24,17 @@ int main() {
         return 1;
     }
 
-    char caminho[50];
-    snprintf(caminho, sizeof(caminho), "../mapas/mapa%d.txt", opcao);
+    const char *arquivo_ranking = "ranking.txt";
+    char caminho[64];
+    snprintf(caminho, sizeof(caminho), "mapas/mapa%d.txt", opcao);
 
-    // roda a função e ao mesmo tempo verifica se deu certo
     if (!carregarMapa(&mapa, caminho)) {
-        printf("\nerro ao carregar o mapa!");
-        return 1;
+        snprintf(caminho, sizeof(caminho), "../mapas/mapa%d.txt", opcao);
+        arquivo_ranking = "../ranking.txt";
+        if (!carregarMapa(&mapa, caminho)) {
+            printf("\nErro ao carregar o mapa (%s)!\n", caminho);
+            return 1;
+        }
     }
 
     exibirMapa(&mapa);
@@ -68,7 +72,6 @@ int main() {
     printf("Digite seu nome para salvar no ranking: ");
     scanf(" %49[^\n]", nome_jogador);
 
-    const char *arquivo_ranking = "../ranking.txt";
     if (!registrarPontuacao(arquivo_ranking, nome_jogador, estado.pontuacao, estado.fase)) {
         printf("Erro ao salvar pontuacao no ranking!\n");
     }
