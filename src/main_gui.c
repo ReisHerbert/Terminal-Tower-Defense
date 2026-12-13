@@ -1,23 +1,28 @@
 #include "raylib.h"
 #include "mapas/mapa.h"
-#include "entidades/entidades.h"
-#include "jogo/jogo.h"
-#include "ranking/ranking.h"
+#include "gui/render_mapa.h"
 
 int main(void) {
-    const int larguraTela = 1280;
-    const int alturaTela = 620;
+    Mapa mapa;
+    // Use "../mapas/mapa1.txt" se o Working Directory estiver em cmake-build-debug
+    if (!carregarMapa(&mapa, "../mapas/mapa1.txt")) {
+        return 1;
+    }
 
-    InitWindow(larguraTela, alturaTela, "Terminal Tower Defense - GUI");
+    SetConfigFlags(FLAG_WINDOW_RESIZABLE);
+    InitWindow(1280, 620, "Teste Pessoa 1 - Mapa");
     SetTargetFPS(60);
 
     while (!WindowShouldClose()) {
         BeginDrawing();
         ClearBackground(RAYWHITE);
-        DrawText("Raylib funcionando! Pronto para dividir as tarefas.", 340, 290, 22, DARKGRAY);
+
+        desenharMapa(&mapa);
+
         EndDrawing();
     }
 
+    liberarMapa(&mapa);
     CloseWindow();
     return 0;
 }
