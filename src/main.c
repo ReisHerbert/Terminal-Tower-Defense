@@ -2,6 +2,7 @@
 #include "mapas/mapa.h"
 #include "entidades/entidades.h"
 #include "jogo/jogo.h"
+#include "ranking/ranking.h"
 
 int main() {
     //*--------------------------------F1--------------------------------*//
@@ -9,7 +10,7 @@ int main() {
     Mapa mapa;  // variável que vai guardar o mapa
 
     int opcao;
-    printf("Bem-vindo ao Tower Defense!\n");
+    printf("Bem-vindo ao Tower Defense!\n");    
     printf(">digite 1 para escolher o mapa 1\n");
     printf(">digite 2 para escolher o mapa 2\n");
     printf(">digite 3 para escolher o mapa 3\n");
@@ -24,7 +25,7 @@ int main() {
     }
 
     char caminho[50];
-    snprintf(caminho, sizeof(caminho), "mapas/mapa%d.txt", opcao);
+    snprintf(caminho, sizeof(caminho), "../mapas/mapa%d.txt", opcao);
 
     // roda a função e ao mesmo tempo verifica se deu certo
     if (!carregarMapa(&mapa, caminho)) {
@@ -59,6 +60,20 @@ int main() {
 
     // Executando o jogo
     executarJogo(&mapa, tipos, 3, &estado, &torres, &inimigos);
+
+    //*--------------------------------Ranking-----------------------------*//
+    char nome_jogador[50];
+    printf("\n=== FIM DE JOGO ===\n");
+    printf("Pontuacao final: %d | Fase alcancada: %d\n", estado.pontuacao, estado.fase);
+    printf("Digite seu nome para salvar no ranking: ");
+    scanf(" %49[^\n]", nome_jogador);
+
+    const char *arquivo_ranking = "../ranking.txt";
+    if (!registrarPontuacao(arquivo_ranking, nome_jogador, estado.pontuacao, estado.fase)) {
+        printf("Erro ao salvar pontuacao no ranking!\n");
+    }
+
+    exibirRanking(arquivo_ranking);
 
     //*------------------------------Liberação--------------------------------*//
     ie_liberar(&inimigos);
