@@ -25,18 +25,20 @@ void exibirRanking(const char *caminho_arquivo) {
     Registro *lista = NULL;  //criando um novo vetor da lista dos dados
     int qt = 0;              //qt de registros
     Registro temp;           //variavel temporaria pra salvar
-    while (fscanf(arquivo, " %49[^;];%d;%d", temp.nome, &temp.pontos, &temp.score_max) == 3) {
-        //o laco so roda enquanto conseguir ler os 3 campos completos da linha
-        Registro *aux = realloc(lista, (qt + 1) * sizeof(Registro));
-        if (aux == NULL) {
-            printf("erro ao alocar memoria para o ranking!\n");
-            free(lista);
-            fclose(arquivo);
-            return;
+    char linha[128];
+    while (fgets(linha, sizeof(linha), arquivo) != NULL) {
+        if (sscanf(linha, " %49[^;\r\n];%d;%d", temp.nome, &temp.pontos, &temp.score_max) == 3) {
+            Registro *aux = realloc(lista, (size_t)(qt + 1) * sizeof(Registro));
+            if (aux == NULL) {
+                printf("erro ao alocar memoria para o ranking!\n");
+                free(lista);
+                fclose(arquivo);
+                return;
+            }
+            lista = aux;
+            lista[qt] = temp;
+            qt++;
         }
-        lista = aux;
-        lista[qt] = temp;
-        qt++;
     }
     fclose(arquivo);
     if (qt == 0) {

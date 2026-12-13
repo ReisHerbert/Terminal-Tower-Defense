@@ -2,6 +2,7 @@
 #include <stdlib.h>
 #include "jogo/jogo.h"
 
+// Função auxiliar do código
 static void limparBuffer(void) {
     int c;
     while ((c = getchar()) != '\n' && c != EOF) {
@@ -9,11 +10,16 @@ static void limparBuffer(void) {
 }
 
 int extrairCaminho(const Mapa *mapa, Caminho *caminho) {
+
+    // Verifica se algum ponteiro veio nulo antes de começar a funcao (erro de segmentação)
     if (mapa == NULL || mapa->matriz == NULL || caminho == NULL) return 0;
 
+    // Inicializa a struct
     caminho->pontos = NULL;
     caminho->tamanho = 0;
 
+    // Define variáveis curtas paras as informações extraidas
+    // das funções criadas em mapa e verifica a válidade dos dados
     int linhas = mapa->qt_linhas;
     int colunas = mapa->qt_colunas;
     if (linhas <= 0 || colunas <= 0) return 0;
