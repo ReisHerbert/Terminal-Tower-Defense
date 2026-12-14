@@ -157,7 +157,7 @@ int gerarOnda(VetorInimigos *inimigos, int fase) {
 
     ie_limpar(inimigos);
     int quantidade = 4 + (fase * 2); // quantidade de inimigos por fase
-    int vida_inimigo = 20 + (fase * 15); // quantidade de vida dos inimigos por fase
+    int vida_inimigo = 30 + (fase * 50); // quantidade de vida dos inimigos por fase
 
     for (int i = 0; i < quantidade; i++) {
         if (!ie_adicionar(inimigos, -i, vida_inimigo)) {

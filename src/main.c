@@ -3,7 +3,7 @@
 #include "entidades/entidades.h"
 #include "jogo/jogo.h"
 #include "ranking/ranking.h"
-#define MOEDAS_INICIAIS 400
+#define MOEDAS_INICIAIS 550
 
 int main() {
     //*--------------------------------F1--------------------------------*//
@@ -44,9 +44,9 @@ int main() {
 
     // Catálogo de tipos de torre (valores de exemplo, ajuste ao enunciado)
     TipoTorre tipos[3] = {
-        {"Canhao",   'K', 350, 20, 3},
+        {"Canhao",   'K', 300, 20, 3},
         {"Arqueiro", 'A',  220, 10, 5},
-        {"Mago",     'M', 600, 35, 2}
+        {"Mago",     'M', 850, 35, 2}
     };
 
     // Estado inicial da partida (valores de exemplo)

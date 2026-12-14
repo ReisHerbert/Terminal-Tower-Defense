@@ -7,7 +7,7 @@
 #include "gui/render_mapa.h"
 #include "gui/hud_compra.h"
 #include "gui/telas_estado.h"
-#define MOEDAS_INICIAIS 400
+#define MOEDAS_INICIAIS 550
 
 int main(void) {
     SetConfigFlags(FLAG_WINDOW_RESIZABLE);
@@ -15,9 +15,9 @@ int main(void) {
     SetTargetFPS(60);
 
     TipoTorre tipos[3] = {
-        {"Canhao",   'K', 350, 20, 3},
-        {"Arqueiro", 'A',  220, 10, 5},
-        {"Mago",     'M', 600, 35, 2}
+        {"Canhao",   'K', 300, 22, 3},
+        {"Arqueiro", 'A',  220, 12, 5},
+        {"Mago",     'M', 620, 45, 2}
     
     };
 
@@ -100,7 +100,7 @@ int main(void) {
             desenharHudSuperior(&estado, tipos, 3, torre_selecionada, 0);
         } else if (tela == TELA_ONDA) {
             timer_turno += GetFrameTime();
-            if (timer_turno >= 0.35f) {
+            if (timer_turno >= 0.25f) {
                 timer_turno = 0.0f;
                 processarTurno(&caminho, &torres, &inimigos, &estado);
 
