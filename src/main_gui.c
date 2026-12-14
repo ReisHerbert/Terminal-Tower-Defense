@@ -7,6 +7,7 @@
 #include "gui/render_mapa.h"
 #include "gui/hud_compra.h"
 #include "gui/telas_estado.h"
+#define MOEDAS_INICIAIS 400
 
 int main(void) {
     SetConfigFlags(FLAG_WINDOW_RESIZABLE);
@@ -28,7 +29,7 @@ int main(void) {
     ie_iniciar(&inimigos);
 
     EstadoJogo estado = {
-        .moedas = 400,
+        .moedas = MOEDAS_INICIAIS,
         .pontuacao = 0,
         .fase = 1,
         .vida_castelo = 100
@@ -74,7 +75,7 @@ int main(void) {
 
                 if (carregou && extrairCaminho(&mapa, &caminho)) {
                     estado = (EstadoJogo){
-                        .moedas = 200,
+                        .moedas = MOEDAS_INICIAIS,
                         .pontuacao = 0,
                         .fase = 1,
                         .vida_castelo = 100

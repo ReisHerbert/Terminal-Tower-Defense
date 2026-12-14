@@ -3,6 +3,7 @@
 #include "entidades/entidades.h"
 #include "jogo/jogo.h"
 #include "ranking/ranking.h"
+#define MOEDAS_INICIAIS 400
 
 int main() {
     //*--------------------------------F1--------------------------------*//
@@ -50,7 +51,7 @@ int main() {
 
     // Estado inicial da partida (valores de exemplo)
     EstadoJogo estado = {
-        .moedas = 400,
+        .moedas = MOEDAS_INICIAIS,
         .pontuacao = 0,
         .fase = 1,
         .vida_castelo = 100
