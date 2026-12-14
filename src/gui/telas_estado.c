@@ -3,6 +3,7 @@
 #include <stdlib.h>
 #include <string.h>
 
+// Molde temporário pra guardar os dados inseridos no ranking ao final do jogo
 typedef struct {
     char nome[50];
     int pontos;
@@ -19,7 +20,7 @@ static const char *resolverCaminhoRanking(void) {
     return "../ranking.txt";
 }
 
-// Funcao auxiliar privada (static) para desenhar botoes e detectar clique esquerdo
+// Desenhar botoes e detectar clique do mouse
 static int desenharBotao(Rectangle ret, const char *texto, Color corNormal, Color corHover) {
     Vector2 mouse = GetMousePosition();
     int hover = CheckCollisionPointRec(mouse, ret);
@@ -29,6 +30,7 @@ static int desenharBotao(Rectangle ret, const char *texto, Color corNormal, Colo
 
     int tamFonte = 20;
     int largTexto = MeasureText(texto, tamFonte);
+    // Centralizar texto
     int tx = (int)(ret.x + (ret.width - largTexto) / 2.0f);
     int ty = (int)(ret.y + (ret.height - tamFonte) / 2.0f);
     DrawText(texto, tx, ty, tamFonte, WHITE);
@@ -38,25 +40,31 @@ static int desenharBotao(Rectangle ret, const char *texto, Color corNormal, Colo
 
 // 1. MENU INICIAL: retorna 1..5 (mapa escolhido), 6 (Ver Ranking) ou 0 (nada clicado)
 int atualizarDesenharMenu(void) {
+
+    // Centraliza o texto, protejendo o redimensionamento da janela
     int centroX = GetScreenWidth() / 2;
 
     const char *titulo = "TERMINAL TOWER DEFENSE";
-    DrawText(titulo, centroX - MeasureText(titulo, 36) / 2, 45, 36, DARKBLUE);
+    DrawText(titulo, centroX - MeasureText(titulo, 36) / 2, 45, 36, DARKBLUE); //tamanho e cores das fontes
 
     const char *sub = "Escolha um mapa para iniciar:";
-    DrawText(sub, centroX - MeasureText(sub, 20) / 2, 100, 20, DARKGRAY);
+    DrawText(sub, centroX - MeasureText(sub, 20) / 2, 100, 20, DARKGRAY); //tamanho e cores das fontes
+
+    // Define tamamnho padrão dos botoões
 
     float btnW = 260.0f;
     float btnH = 48.0f;
     float btnX = (float)centroX - btnW / 2.0f;
 
+    // Laço pra desenhar os 5 botões
+    // Devolve o número do mapa, para prosseguir pra prox fase
     for (int i = 1; i <= 5; i++) {
         Rectangle btn = { btnX, 140.0f + (i - 1) * 58.0f, btnW, btnH };
         if (desenharBotao(btn, TextFormat("Mapa %d", i), DARKGREEN, GREEN)) {
             return i;
         }
     }
-
+    // Desenha o botão de ver ranking
     Rectangle btnRanking = { btnX, 450.0f, btnW, btnH };
     if (desenharBotao(btnRanking, "VER RANKING", DARKBLUE, BLUE)) {
         return 6;
