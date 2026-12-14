@@ -43,14 +43,14 @@ int main() {
 
     // Catálogo de tipos de torre (valores de exemplo, ajuste ao enunciado)
     TipoTorre tipos[3] = {
-        {"Canhao",   'K', 100, 20, 3},
-        {"Arqueiro", 'A',  60, 10, 5},
-        {"Mago",     'M', 150, 35, 2}
+        {"Canhao",   'K', 350, 20, 3},
+        {"Arqueiro", 'A',  220, 10, 5},
+        {"Mago",     'M', 600, 35, 2}
     };
 
     // Estado inicial da partida (valores de exemplo)
     EstadoJogo estado = {
-        .moedas = 200,
+        .moedas = 400,
         .pontuacao = 0,
         .fase = 1,
         .vida_castelo = 100
