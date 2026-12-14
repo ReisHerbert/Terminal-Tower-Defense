@@ -114,6 +114,6 @@ void desenharDestaqueMouse(const Mapa *mapa, const VetorTorres *torres, int tem_
         int y = (int)(HUD_ALTURA + lin * cel_h);  //converte os indices de volta pras coordenadas p borda encaixar direito
 
         Color borda = terrenoLivreParaTorre(mapa, torres, lin, col) ? GREEN : RED;                 //quando o mouse passar em cima, identifica se pode construir la ou nao
-        DrawRectangleLinesEx((Rectangle){(float)x, (float)y, cel_w, cel_h}, 3.0f, borda); //desenha a borda do quadrado selecionado
+        DrawRectangleLinesEx((Rectangle){(float)x, (float)y, cel_w, cel_h}, 3.0f, borda); //desenha a borda de onde o mouse passar
     }
 }
