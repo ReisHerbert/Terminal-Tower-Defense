@@ -1,3 +1,4 @@
+#include <stdio.h>
 #include "raylib.h"
 #include "mapas/mapa.h"
 #include "gui/render_mapa.h"
@@ -5,7 +6,9 @@
 int main(void) {
     Mapa mapa;
     // Use "../mapas/mapa1.txt" se o Working Directory estiver em cmake-build-debug
-    if (!carregarMapa(&mapa, "../mapas/mapa1.txt")) {
+    if (!carregarMapa(&mapa, "mapas/mapa1.txt") &&
+        !carregarMapa(&mapa, "../mapas/mapa1.txt")) {
+        fprintf(stderr, "Erro: nao foi possivel abrir mapas/mapa1.txt\n");
         return 1;
     }
 
