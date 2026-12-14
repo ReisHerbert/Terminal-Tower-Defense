@@ -1,3 +1,7 @@
+// Define regras de jogo, como progresso de onda e verificação de extração do mapa
+// Define as mensagens e printa elas no terminal
+// Define o loop infinito de fases até a derroa (executar jogo), que agrupa todas as funcionalidades
+
 #include <stdio.h>
 #include <stdlib.h>
 #include "jogo/jogo.h"
@@ -9,6 +13,8 @@ static void limparBuffer(void) {
     }
 }
 
+// Validação do caminho
+// Uso de Busca em Largura (BFS) para transformar os caracteres '#' entre 'E' e 'C' em um vetor ordenado de coordenadas,
 int extrairCaminho(const Mapa *mapa, Caminho *caminho) {
 
     // Verifica se algum ponteiro veio nulo antes de começar a funcao (erro de segmentação)
@@ -32,43 +38,53 @@ int extrairCaminho(const Mapa *mapa, Caminho *caminho) {
     if (mapa->matriz[ent.linha][ent.coluna] != 'E' || mapa->matriz[cas.linha][cas.coluna] != 'C') return 0;
 
     int total = linhas * colunas;
-    int *pai = malloc((size_t)total * sizeof(int));
-    int *fila = malloc((size_t)total * sizeof(int));
+    int *pai = malloc((size_t)total * sizeof(int)); // vai servir pra pegar o rastro de ondes os bixos passaram
+    int *fila = malloc((size_t)total * sizeof(int)); // lsita de casas ainda n exploradas
     if (pai == NULL || fila == NULL) {
         free(pai);
         free(fila);
         return 0;
     }
 
+    // Define todas as casas como -1, dizendo q nada foi explorado ainda
     for (int i = 0; i < total; i++) {
         pai[i] = -1;
     }
 
+    // Transforma de matriz pra vetor as coordenadas da entrada e do castelo
     int inicio = ent.linha * colunas + ent.coluna;
     int destino = cas.linha * colunas + cas.coluna;
 
+    // "Ponteiros" de controle da fila
     int frente = 0;
     int tras = 0;
     pai[inicio] = inicio;
     fila[tras++] = inicio;
 
+    // Vetores de deslocamento q vão servir pra validar o caminho
     const int dl[4] = {-1, 1, 0, 0};
     const int dc[4] = {0, 0, -1, 1};
 
+    // Explorando o caminho
     while (frente < tras) {
-        int atual = fila[frente++];
-        if (atual == destino) break;
+        int atual = fila[frente++]; // retira a próxima casa da fila para analisar e avança frente
+        if (atual == destino) break; // interrompe se chegar no castelo
 
-        int l = atual / colunas;
+        // desfazendo conversão 1d
+        int l = atual / colunas; 
         int c = atual % colunas;
 
+        // Testando as direções
         for (int k = 0; k < 4; k++) {
             int nl = l + dl[k];
             int nc = c + dc[k];
-            if (nl < 0 || nl >= linhas || nc < 0 || nc >= colunas) continue;
+            if (nl < 0 || nl >= linhas || nc < 0 || nc >= colunas) continue; //se o vizinho sair das bordas
 
             int prox = nl * colunas + nc;
             char celula = mapa->matriz[nl][nc];
+
+            //Se o vizinho ainda não foi visitado (-1) e é estrada ('#') ou castelo ('C'), 
+            //grava atual como seu antecessor em pai[prox] e adiciona prox no final da fila
             if (pai[prox] == -1 && (celula == '#' || celula == 'C')) {
                 pai[prox] = atual;
                 fila[tras++] = prox;
@@ -82,6 +98,7 @@ int extrairCaminho(const Mapa *mapa, Caminho *caminho) {
         return 0;
     }
 
+    // Montando o vetor do caminho final
     int comprimento = 0;
     for (int cur = destino; ; cur = pai[cur]) {
         comprimento++;
@@ -109,6 +126,7 @@ int extrairCaminho(const Mapa *mapa, Caminho *caminho) {
     return 1;
 }
 
+// Libera caminhos
 void liberarCaminho(Caminho *caminho) {
     if (caminho == NULL) return;
     free(caminho->pontos);
@@ -116,6 +134,8 @@ void liberarCaminho(Caminho *caminho) {
     caminho->tamanho = 0;
 }
 
+// Valida onde torres podem ser construídas
+// Devolve 1 se pode construir e 0 se não
 int terrenoLivreParaTorre(const Mapa *mapa, const VetorTorres *torres, int linha, int coluna) {
     if (mapa == NULL || torres == NULL) return 0;
     if (linha < 0 || linha >= mapa->qt_linhas) return 0;
@@ -130,12 +150,14 @@ int terrenoLivreParaTorre(const Mapa *mapa, const VetorTorres *torres, int linha
     return 1;
 }
 
+// Cria ondas progressivamente maiores e mais resistentes a cada fase.
+// Retorna 1 se deu certo e 0 se faltou memória
 int gerarOnda(VetorInimigos *inimigos, int fase) {
     if (inimigos == NULL || fase < 1) return 0;
 
     ie_limpar(inimigos);
-    int quantidade = 4 + (fase * 2);
-    int vida_inimigo = 20 + (fase * 15);
+    int quantidade = 4 + (fase * 2); // quantidade de inimigos por fase
+    int vida_inimigo = 30 + (fase * 50); // quantidade de vida dos inimigos por fase
 
     for (int i = 0; i < quantidade; i++) {
         if (!ie_adicionar(inimigos, -i, vida_inimigo)) {
@@ -145,6 +167,7 @@ int gerarOnda(VetorInimigos *inimigos, int fase) {
     return 1;
 }
 
+// Altera os valores por turno
 ResumoTurno processarTurno(const Caminho *caminho, const VetorTorres *torres,
                            VetorInimigos *inimigos, EstadoJogo *estado) {
     ResumoTurno resumo = {0, 0, 0};
@@ -174,6 +197,11 @@ ResumoTurno processarTurno(const Caminho *caminho, const VetorTorres *torres,
     }
 
     // 2. Disparos das torres (prioriza inimigo mais proximo do castelo no alcance)
+    //OBS: Caso queira aumentar a quantiade de disparos de cada uma das torres, descomente
+    // o código e envolva o resto dele no "for" destacado
+    
+    //int rajada_coletiva = (estado->fase >= 3) ? 2 : 1; // Exemplo: todas atiram 2x a partir da fase 3
+    //for (int r = 0; r < rajada_coletiva; r++)
     for (int t = 0; t < torres->tamanho; t++) {
         const TorrePosicionada *torre = &torres->dados[t];
         int alcance_quad = torre->tipo->alcance * torre->tipo->alcance;
@@ -214,9 +242,11 @@ ResumoTurno processarTurno(const Caminho *caminho, const VetorTorres *torres,
     return resumo;
 }
 
-static char simboloNaCelula(const Mapa *mapa, const Caminho *caminho,
+// Decide a ordem de prioridade do char q vai aparecer no terminal/tela
+static char simboloNaCasa(const Mapa *mapa, const Caminho *caminho,
                             const VetorTorres *torres, const VetorInimigos *inimigos,
                             int linha, int coluna) {
+
     // Inimigos ativos no caminho aparecem como '@'
     if (inimigos != NULL && caminho != NULL) {
         for (int i = 0; i < inimigos->tamanho; i++) {
@@ -242,10 +272,11 @@ static char simboloNaCelula(const Mapa *mapa, const Caminho *caminho,
 
     return mapa->matriz[linha][coluna];
 }
-
+ // Printa o jogo em si
 void exibirTabuleiroJogo(const Mapa *mapa, const Caminho *caminho,
                          const VetorTorres *torres, const VetorInimigos *inimigos,
                          const EstadoJogo *estado) {
+
     printf("\n============================================================\n");
     printf("FASE: %d | VIDA CASTELO: %d | MOEDAS: %d | PONTOS: %d | INIMIGOS: %d\n",
            estado->fase, estado->vida_castelo, estado->moedas,
@@ -266,13 +297,14 @@ void exibirTabuleiroJogo(const Mapa *mapa, const Caminho *caminho,
     for (int l = 0; l < mapa->qt_linhas; l++) {
         printf("%02d ", l);
         for (int c = 0; c < mapa->qt_colunas; c++) {
-            putchar(simboloNaCelula(mapa, caminho, torres, inimigos, l, c));
+            putchar(simboloNaCasa(mapa, caminho, torres, inimigos, l, c));
         }
         putchar('\n');
     }
     printf("Legenda: E=Entrada | C=Castelo | #=Caminho | .=Livre | @=Inimigo\n");
 }
 
+// Controla a fase de compra cobrindo todos os fluxos de excessão e alternativos para essa etapa
 static void faseDeCompra(const Mapa *mapa, const Caminho *caminho,
                          const TipoTorre *catalogo, int qtd_tipos,
                          EstadoJogo *estado, VetorTorres *torres,
@@ -337,14 +369,17 @@ static void faseDeCompra(const Mapa *mapa, const Caminho *caminho,
     }
 }
 
+// Roda as funções em loop
 void executarJogo(const Mapa *mapa, const TipoTorre *catalogo, int qtd_tipos,
                   EstadoJogo *estado, VetorTorres *torres, VetorInimigos *inimigos) {
+
+    // Antes de iniciar, verificar q o mapa foi carregado certinho e q é uma valido
     Caminho caminho;
     if (!extrairCaminho(mapa, &caminho)) {
         printf("Erro: nao foi possivel tracar um caminho valido de 'E' ate 'C'.\n");
         return;
     }
-
+    // Loop principal
     while (estado->vida_castelo > 0) {
         faseDeCompra(mapa, &caminho, catalogo, qtd_tipos, estado, torres, inimigos);
 
@@ -356,6 +391,7 @@ void executarJogo(const Mapa *mapa, const TipoTorre *catalogo, int qtd_tipos,
         int turno = 0;
         int modo_rapido = 0;
 
+        // Laço interno dos turnos da onda
         while (ie_contar_ativos(inimigos) > 0 && estado->vida_castelo > 0) {
             turno++;
             ResumoTurno r = processarTurno(&caminho, torres, inimigos, estado);
@@ -386,6 +422,7 @@ void executarJogo(const Mapa *mapa, const TipoTorre *catalogo, int qtd_tipos,
         }
     }
 
+    // Mensagem de finalizando o jogo
     printf("\n==================== FIM DE JOGO ====================\n");
     printf("O castelo caiu na Fase %d! Pontuacao final: %d\n",
            estado->fase, estado->pontuacao);
