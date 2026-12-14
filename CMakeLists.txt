@@ -26,12 +26,8 @@ set(CORE_SOURCES
         src/ranking/ranking.c
 )
 
-add_executable(tower_defense src/main.c ${CORE_SOURCES}
-        src/main_gui.c
-        src/gui/render_mapa.h
-        src/gui/render_mapa.c
-        src/gui/hud_compra.h
-        src/gui/hud_compra.c)
+add_executable(tower_defense src/main.c ${CORE_SOURCES})
+
 target_include_directories(tower_defense PRIVATE "${CMAKE_SOURCE_DIR}/src")
 
 # --- 2. Executavel Interface Grafica (Raylib) ---
